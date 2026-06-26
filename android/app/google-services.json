@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "248639871048",
+    "project_id": "my-first-app-2f26e",
+    "storage_bucket": "my-first-app-2f26e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:248639871048:android:82d5c8f108f7ec4790a07d",
+        "android_client_info": {
+          "package_name": "com.example.app_quiz_school"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDHGLW6mSxzhyZrQg374FHIrnLBRVAlBZA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
