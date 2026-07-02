@@ -1,26 +1,51 @@
 {
   "project_info": {
-    "project_number": "248639871048",
-    "project_id": "my-first-app-2f26e",
-    "storage_bucket": "my-first-app-2f26e.firebasestorage.app"
+    "project_number": "747838862211",
+    "project_id": "school-app-20262",
+    "storage_bucket": "school-app-20262.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:248639871048:android:82d5c8f108f7ec4790a07d",
+        "mobilesdk_app_id": "1:747838862211:android:1647bb88bb4bb95da6fcb6",
         "android_client_info": {
           "package_name": "com.example.app_quiz_school"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "747838862211-rf72hm19n7tm2hfll8g17rg95uoch28q.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.app_quiz_school",
+            "certificate_hash": "e306d72ff5201f3e7d4f9ccb6aa42c8cb6c5ea14"
+          }
+        },
+        {
+          "client_id": "747838862211-6o76ot56qmvgkae0npehnv22oa5kc6uc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyDHGLW6mSxzhyZrQg374FHIrnLBRVAlBZA"
+          "current_key": "AIzaSyDbcd6I2NVgup9YShflufjRDDH6uRGASG8"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "747838862211-6o76ot56qmvgkae0npehnv22oa5kc6uc.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "747838862211-uqvrmv7igttva75upqnq2u0dup1j8pbn.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.appQuizSchool"
+              }
+            }
+          ]
         }
       }
     }

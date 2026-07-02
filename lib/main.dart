@@ -12,8 +12,22 @@ import 'screens/result_screen.dart';
 import 'screens/ranking_medals_screen.dart';
 import 'models/models.dart';
 
+import '../controllers/auth_controller.dart';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
 
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,

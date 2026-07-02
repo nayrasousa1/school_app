@@ -4,6 +4,7 @@ import '../widgets/widgets.dart';
 import '../models/models.dart';
 import '../core/theme/app_theme.dart';
 import '../providers/providers.dart';
+import '../controllers/auth_controller.dart';
 
 // ─────────────────────────────────────────────
 //  RANKING

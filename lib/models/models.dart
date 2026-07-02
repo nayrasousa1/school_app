@@ -155,7 +155,7 @@ class AppUser {
   final String uid;
   final String name;
   final String school;
-  final String turma;
+  final String classRoom;
   final int xp;
   final int level;
   final int streakDays;
@@ -167,7 +167,7 @@ class AppUser {
     required this.uid,
     required this.name,
     required this.school,
-    required this.turma,
+    required this.classRoom,
     this.xp = 0,
     this.level = 1,
     this.streakDays = 0,
@@ -192,7 +192,7 @@ class AppUser {
         uid: uid,
         name: name,
         school: school,
-        turma: turma,
+        classRoom: classRoom,
         xp: xp ?? this.xp,
         level: level ?? this.level,
         streakDays: streakDays ?? this.streakDays,
@@ -205,7 +205,7 @@ class AppUser {
         uid: uid,
         name: map['name'] as String? ?? '',
         school: map['school'] as String? ?? '',
-        turma: map['turma'] as String? ?? '',
+        classRoom: map['turma'] as String? ?? '',
         xp: map['xp'] as int? ?? 0,
         level: map['level'] as int? ?? 1,
         streakDays: map['streakDays'] as int? ?? 0,
@@ -219,7 +219,7 @@ class AppUser {
   Map<String, dynamic> toMap() => {
         'name': name,
         'school': school,
-        'turma': turma,
+        'turma': classRoom,
         'xp': xp,
         'level': level,
         'streakDays': streakDays,

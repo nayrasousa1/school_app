@@ -41,48 +41,48 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBuy_Oo_omZAbINSCCGO94sj7tm9t-FEsA',
-    appId: '1:248639871048:web:6cab8985d7de0c7490a07d',
-    messagingSenderId: '248639871048',
-    projectId: 'my-first-app-2f26e',
-    authDomain: 'my-first-app-2f26e.firebaseapp.com',
-    storageBucket: 'my-first-app-2f26e.firebasestorage.app',
-    measurementId: 'G-E4NL4VN7KE',
+    apiKey: 'AIzaSyCda7hwI9Tz2nAkEsjvEJ-xj4UqVKfv9i8',
+    appId: '1:747838862211:web:4922284b75c9c279a6fcb6',
+    messagingSenderId: '747838862211',
+    projectId: 'school-app-20262',
+    authDomain: 'school-app-20262.firebaseapp.com',
+    storageBucket: 'school-app-20262.firebasestorage.app',
+    measurementId: 'G-D7FGM9J96J',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDHGLW6mSxzhyZrQg374FHIrnLBRVAlBZA',
-    appId: '1:248639871048:android:82d5c8f108f7ec4790a07d',
-    messagingSenderId: '248639871048',
-    projectId: 'my-first-app-2f26e',
-    storageBucket: 'my-first-app-2f26e.firebasestorage.app',
+    apiKey: 'AIzaSyDbcd6I2NVgup9YShflufjRDDH6uRGASG8',
+    appId: '1:747838862211:android:1647bb88bb4bb95da6fcb6',
+    messagingSenderId: '747838862211',
+    projectId: 'school-app-20262',
+    storageBucket: 'school-app-20262.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyChRXSO68jHubRycJrSAgxGlH59zpbrPE4',
-    appId: '1:248639871048:ios:b55ada34d33812b390a07d',
-    messagingSenderId: '248639871048',
-    projectId: 'my-first-app-2f26e',
-    storageBucket: 'my-first-app-2f26e.firebasestorage.app',
+    apiKey: 'AIzaSyCVCj1BQsm_Yhw-nyOXyJ33R9lrU2K5PdM',
+    appId: '1:747838862211:ios:700e9fd4fa74cf8fa6fcb6',
+    messagingSenderId: '747838862211',
+    projectId: 'school-app-20262',
+    storageBucket: 'school-app-20262.firebasestorage.app',
     iosBundleId: 'com.example.appQuizSchool',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyChRXSO68jHubRycJrSAgxGlH59zpbrPE4',
-    appId: '1:248639871048:ios:b55ada34d33812b390a07d',
-    messagingSenderId: '248639871048',
-    projectId: 'my-first-app-2f26e',
-    storageBucket: 'my-first-app-2f26e.firebasestorage.app',
+    apiKey: 'AIzaSyCVCj1BQsm_Yhw-nyOXyJ33R9lrU2K5PdM',
+    appId: '1:747838862211:ios:700e9fd4fa74cf8fa6fcb6',
+    messagingSenderId: '747838862211',
+    projectId: 'school-app-20262',
+    storageBucket: 'school-app-20262.firebasestorage.app',
     iosBundleId: 'com.example.appQuizSchool',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyBuy_Oo_omZAbINSCCGO94sj7tm9t-FEsA',
-    appId: '1:248639871048:web:671300de69fad5e390a07d',
-    messagingSenderId: '248639871048',
-    projectId: 'my-first-app-2f26e',
-    authDomain: 'my-first-app-2f26e.firebaseapp.com',
-    storageBucket: 'my-first-app-2f26e.firebasestorage.app',
-    measurementId: 'G-31X40TW1HV',
+    apiKey: 'AIzaSyCda7hwI9Tz2nAkEsjvEJ-xj4UqVKfv9i8',
+    appId: '1:747838862211:web:dc7b872a6202f89ba6fcb6',
+    messagingSenderId: '747838862211',
+    projectId: 'school-app-20262',
+    authDomain: 'school-app-20262.firebaseapp.com',
+    storageBucket: 'school-app-20262.firebasestorage.app',
+    measurementId: 'G-GWETDG6NKB',
   );
 }

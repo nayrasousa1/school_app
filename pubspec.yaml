@@ -1,10 +1,10 @@
-name: app_quiz_school
-description: "Quiz educacional gamificado para alunos de Caxias - MA"
-publish_to: "none"
+name: desafio_escolar_caxiense
+description: "Desafio Escolar Caxiense — app de quiz para alunos"
+publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ">=3.3.0 <4.0.0"
+  sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
   flutter:
@@ -13,28 +13,23 @@ dependencies:
   # Estado
   flutter_riverpod: ^2.5.1
 
-  # Animações
-  confetti: ^0.7.0
-  animate_do: ^3.3.4
+  # Armazenamento local
+  shared_preferences: ^2.2.3
 
-  # Gráficos
-  fl_chart: ^0.69.0
-
-  # Storage local
-  shared_preferences: ^2.3.2
+  # Requisições HTTP (ViaCEP)
+  http: ^1.2.1
 
   # UI
   google_fonts: ^6.2.1
   percent_indicator: ^4.2.3
-
-  # Utilidades
-  intl: ^0.19.0
-  firebase_core: ^4.10.0
+  firebase_core: ^4.11.0
+  firebase_auth: ^6.5.4
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^4.0.0
+  flutter_lints: ^3.0.0
 
 flutter:
   uses-material-design: true

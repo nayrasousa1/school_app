@@ -4,6 +4,7 @@ import '../widgets/widgets.dart';
 import '../models/models.dart';
 import '../core/theme/app_theme.dart';
 import '../providers/providers.dart';
+import '../controllers/auth_controller.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -73,7 +74,7 @@ class _HomeContent extends ConsumerWidget {
                       Text(user.name,
                           style: AppText.body
                               .copyWith(fontWeight: FontWeight.w700)),
-                      Text('${user.school} • ${user.turma}',
+                      Text('${user.school} • ${user.classRoom}',
                           style: AppText.bodyMuted.copyWith(fontSize: 11)),
                     ],
                   ),
@@ -96,6 +97,7 @@ class _HomeContent extends ConsumerWidget {
                       Navigator.of(context).pushNamed('/medals');
                     } else if (value == 'logout') {
                       await ref.read(authServiceProvider).logout();
+                      ref.read(currentUserProvider.notifier).clearUser();
                       if (context.mounted) {
                         Navigator.of(context)
                             .pushNamedAndRemoveUntil('/login', (_) => false);
