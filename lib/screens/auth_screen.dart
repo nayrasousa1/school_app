@@ -8,6 +8,7 @@ import '../widgets/widgets.dart';
 import '../core/theme/app_theme.dart';
 import '../providers/providers.dart';
 import '../controllers/auth_controller.dart';
+import '../services/local_profile_service.dart';
 
 // ─────────────────────────────────────────────
 //  TELA DE LOGIN
@@ -33,25 +34,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  void _fillTest() {
-    _userCtrl.text = AuthService.testUsername;
-    _passCtrl.text = AuthService.testPassword;
-    _login();
-  }
-
-  Future<void> _login() async {
-    if (_userCtrl.text.trim().isEmpty || _passCtrl.text.isEmpty) {
-      setState(() => _error = 'Preencha usuário e senha.');
-      return;
-    }
+  // A conta de teste é local (SharedPreferences), não existe no Firebase
+  // Auth. Por isso ela não pode mais passar por _login() (que agora fala
+  // com o Firebase) — ela entra direto pelo LocalProfileService e seta o
+  // usuário no mesmo provider usado pelo restante do app.
+  Future<void> _fillTest() async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final user = await ref.read(authServiceProvider).login(
-            username: _userCtrl.text.trim(),
-            password: _passCtrl.text,
+      final user = await ref.read(localProfileServiceProvider).login(
+            username: LocalProfileService.testUsername,
+            password: LocalProfileService.testPassword,
           );
       if (mounted) {
         ref.read(currentUserProvider.notifier).setUser(user);
@@ -64,6 +59,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _login() async {
+    if (_userCtrl.text.trim().isEmpty || _passCtrl.text.isEmpty) {
+      setState(() => _error = 'Preencha usuário e senha.');
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    // CORREÇÃO — antes este método chamava localProfileServiceProvider
+    // (login local via SharedPreferences), que nunca tem conhecimento dos
+    // usuários criados no Firebase Auth/Firestore. Por isso o cadastro e o
+    // login com Google funcionavam (ambos passam pelo Firebase), mas o
+    // login manual sempre retornava "Usuário não encontrado. Cadastre-se
+    // primeiro." — o e-mail digitado nunca existia no armazenamento local.
+    // Agora o login manual usa o mesmo AuthController/AuthService (Firebase)
+    // usado pelo cadastro e pelo Google.
+    final error = await ref
+        .read(currentUserProvider.notifier)
+        .loginWithEmail(_userCtrl.text.trim(), _passCtrl.text);
+    if (!mounted) return;
+    if (error != null) {
+      setState(() => _error = error);
+    } else {
+      Navigator.of(context).pushNamedAndRemoveUntil('/home', (_) => false);
+    }
+    setState(() => _loading = false);
   }
 
   Future<void> _loginGoogle() async {
@@ -122,11 +146,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 TextField(
                   controller: _userCtrl,
                   decoration: const InputDecoration(
-                    hintText: 'Seu usuário',
+                    hintText: 'Seu e-mail',
                     prefixIcon:
-                        Icon(Icons.person_outline, color: AppTheme.textMuted),
+                        Icon(Icons.email_outlined, color: AppTheme.textMuted),
                   ),
                   style: AppText.body,
+                  keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   autocorrect: false,
                 ),
@@ -231,17 +256,38 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         width: 1,
                       ),
                     ),
+                    // CORREÇÃO — antes esse Row tinha 3 textos em largura
+                    // fixa (emoji + rótulo + credenciais) sem nenhum
+                    // Flexible/Expanded. Em telas menores a soma da
+                    // largura intrínseca dos textos passava da largura do
+                    // botão e o Flutter estourava um RenderFlex overflow
+                    // (as listras amarelo/preto — a "quebra de
+                    // visualização" relatada). Agora o texto principal fica
+                    // em uma coluna própria com Flexible/ellipsis, evitando
+                    // o estouro em qualquer largura de tela.
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Text('🧪', style: TextStyle(fontSize: 14)),
                         const SizedBox(width: 8),
-                        Text(
-                          'Entrar como conta de teste',
-                          style: AppText.bodyMuted.copyWith(fontSize: 12),
+                        Flexible(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Entrar como conta de teste',
+                                style: AppText.bodyMuted
+                                    .copyWith(fontSize: 12),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                '(aluno_teste / 123456)',
+                                style: AppText.label,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(width: 6),
-                        Text('(aluno_teste / 123456)', style: AppText.label),
                       ],
                     ),
                   ),
@@ -332,6 +378,7 @@ class RegisterScreen extends ConsumerStatefulWidget {
 class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   // Dados de acesso
   final _nameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
   final _userCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
 
@@ -360,6 +407,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _emailCtrl.dispose();
     _userCtrl.dispose();
     _passCtrl.dispose();
     _cepCtrl.dispose();
@@ -430,17 +478,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   // ── Cadastro ─────────────────────────────────
+  // CORREÇÃO — antes, este método só chamava `localProfileServiceProvider`
+  // (SharedPreferences), o mesmo sistema local usado pela conta de teste.
+  // Por isso o cadastro pelo formulário nunca criava um usuário no Firebase
+  // Authentication nem um documento no Firestore — eram dois sistemas de
+  // login completamente separados. Agora o formulário chama o mesmo
+  // AuthController usado pelo login com Google.
   Future<void> _register() async {
     final name = _nameCtrl.text.trim();
-    final user = _userCtrl.text.trim();
+    final email = _emailCtrl.text.trim();
     final pass = _passCtrl.text;
 
     if (name.isEmpty ||
-        user.isEmpty ||
+        email.isEmpty ||
         pass.isEmpty ||
         _school == null ||
         _turma == null) {
-      setState(() => _error = 'Preencha nome, usuário, senha, escola e turma.');
+      setState(() => _error = 'Preencha nome, email, senha, escola e turma.');
       return;
     }
     if (pass.length < 6) {
@@ -453,37 +507,25 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       _error = null;
     });
 
-    try {
-      await ref.read(authServiceProvider).register(
-            name: name,
-            school: _school!,
-            turma: _turma!,
-            username: user,
-            password: pass,
-            cep: _cepCtrl.text.trim(),
-            logradouro: _ruaCtrl.text.trim(),
-            bairro: _bairroCtrl.text.trim(),
-            cidade: _cidadeCtrl.text.trim(),
-            estado: _estadoCtrl.text.trim(),
-            numero: _numCtrl.text.trim(),
-            complemento: _complCtrl.text.trim(),
-          );
+    final error = await ref.read(currentUserProvider.notifier).registerWithEmail(
+          email,
+          pass,
+          name,
+          school: _school!,
+          classRoom: _turma!,
+        );
 
-      final appUser = await ref.read(authServiceProvider).login(
-            username: user,
-            password: pass,
-          );
+    if (!mounted) return;
 
-      if (mounted) {
-        ref.read(currentUserProvider.notifier).setUser(appUser);
-        Navigator.of(context).pushNamedAndRemoveUntil('/home', (_) => false);
-      }
-    } catch (_) {
-      if (mounted)
-        setState(() => _error = 'Erro ao cadastrar. Tente novamente.');
-    } finally {
-      if (mounted) setState(() => _loading = false);
+    if (error != null) {
+      setState(() {
+        _error = error;
+        _loading = false;
+      });
+      return;
     }
+
+    Navigator.of(context).pushNamedAndRemoveUntil('/home', (_) => false);
   }
 
   // ─────────────────────────────────────────────
@@ -516,6 +558,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 _sectionLabel('Dados de acesso', Icons.person_outline),
                 const SizedBox(height: 12),
                 _field(_nameCtrl, 'Nome completo', Icons.badge_outlined),
+                const SizedBox(height: 12),
+                _field(_emailCtrl, 'Email', Icons.email_outlined),
                 const SizedBox(height: 12),
                 _field(_userCtrl, 'Nome de usuário', Icons.alternate_email),
                 const SizedBox(height: 12),

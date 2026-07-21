@@ -10,46 +10,69 @@ import 'screens/level_select_screen.dart';
 import 'screens/quiz_screen.dart';
 import 'screens/result_screen.dart';
 import 'screens/ranking_medals_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/edit_profile_screen.dart';
 import 'models/models.dart';
 
 import '../controllers/auth_controller.dart';
 
+import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+void main() {
+  // CORREÇÃO — runZonedGuarded: qualquer erro não tratado (inclusive fora do
+  // build, como falha de inicialização assíncrona) é capturado aqui em vez
+  // de derrubar o app silenciosamente antes da primeira tela aparecer.
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+    Object? initError;
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
 
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+      // CORREÇÃO — google_sign_in v7 exige initialize() uma vez no startup.
+      // Sem isso, authenticate() lança exceção em runtime.
+      // unawaited para não bloquear caso Google Serviços esteja lento.
+      unawaited(GoogleSignIn.instance.initialize().catchError((_) {}));
+    } catch (e, st) {
+      // CORREÇÃO — antes, uma falha aqui (ex.: configuração do Firebase
+      // divergente do google-services.json) derrubava o app inteiro antes
+      // de qualquer UI ser desenhada, e para o usuário parecia que o app
+      // "não abre". Agora o app sobe normalmente e mostra uma tela de erro
+      // recuperável, e o restante do app (quiz offline) continua funcionando.
+      debugPrint('Falha ao inicializar o Firebase: $e\n$st');
+      initError = e;
+    }
 
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
 
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-    ),
-  );
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+      ),
+    );
 
-  runApp(
-    const ProviderScope(
-      child: MyApp(),
-    ),
-  );
+    runApp(
+      ProviderScope(
+        child: MyApp(firebaseError: initError),
+      ),
+    );
+  }, (error, stack) {
+    debugPrint('Erro não tratado: $error\n$stack');
+  });
 }
 
 class MyApp extends ConsumerWidget {
-  const MyApp({super.key});
+  final Object? firebaseError;
+  const MyApp({super.key, this.firebaseError});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,11 +82,17 @@ class MyApp extends ConsumerWidget {
       title: 'Desafio Escolar Caxiense',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.theme,
-      home: userAsync.when(
-        loading: () => const _SplashScreen(),
-        error:   (_, __) => const LoginScreen(),
-        data: (user) => user == null ? const LoginScreen() : const HomeScreen(),
-      ),
+      // CORREÇÃO — se o Firebase não inicializou, mostramos uma tela clara em
+      // vez de deixar o app parecer travado; login com Google fica indisponível
+      // mas o usuário entende o motivo e o app segue utilizável.
+      home: firebaseError != null
+          ? _FirebaseErrorScreen(error: firebaseError!)
+          : userAsync.when(
+              loading: () => const _SplashScreen(),
+              error: (_, __) => const LoginScreen(),
+              data: (user) =>
+                  user == null ? const LoginScreen() : const HomeScreen(),
+            ),
       onGenerateRoute: _onGenerateRoute,
     );
   }
@@ -102,6 +131,12 @@ class MyApp extends ConsumerWidget {
       case '/medals':
         return _slide(const MedalsScreen());
 
+      case '/profile':
+        return _slide(const ProfileScreen());
+
+      case '/edit-profile':
+        return _slide(const EditProfileScreen());
+
       default:
         return _fade(const LoginScreen());
     }
@@ -124,6 +159,50 @@ class MyApp extends ConsumerWidget {
     ),
     transitionDuration: const Duration(milliseconds: 280),
   );
+}
+
+class _FirebaseErrorScreen extends StatelessWidget {
+  final Object error;
+  const _FirebaseErrorScreen({required this.error});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(gradient: AppTheme.bgGradient),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('⚠️', style: TextStyle(fontSize: 56)),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Não foi possível conectar ao Firebase',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Verifique a conexão com a internet e a configuração do '
+                    'Firebase (google-services.json / firebase_options.dart).',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white.withOpacity(0.7)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _SplashScreen extends StatelessWidget {

@@ -1,45 +1,45 @@
 {
   "project_info": {
-    "project_number": "747838862211",
-    "project_id": "school-app-20262",
-    "storage_bucket": "school-app-20262.firebasestorage.app"
+    "project_number": "750578139084",
+    "project_id": "app-quiz-school",
+    "storage_bucket": "app-quiz-school.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:747838862211:android:1647bb88bb4bb95da6fcb6",
+        "mobilesdk_app_id": "1:750578139084:android:0b072b65045cc36049e769",
         "android_client_info": {
           "package_name": "com.example.app_quiz_school"
         }
       },
       "oauth_client": [
         {
-          "client_id": "747838862211-rf72hm19n7tm2hfll8g17rg95uoch28q.apps.googleusercontent.com",
+          "client_id": "750578139084-5flfacgmlo07bd16vj7bon2b8u18vhlr.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.example.app_quiz_school",
-            "certificate_hash": "e306d72ff5201f3e7d4f9ccb6aa42c8cb6c5ea14"
+            "certificate_hash": "9e0e562cb83092d663223fdce896e55df100fd00"
           }
         },
         {
-          "client_id": "747838862211-6o76ot56qmvgkae0npehnv22oa5kc6uc.apps.googleusercontent.com",
+          "client_id": "750578139084-hssjfvsqedeo211ihooufeu5vemnk7a0.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyDbcd6I2NVgup9YShflufjRDDH6uRGASG8"
+          "current_key": "AIzaSyBabjGkohR43Ea18DfNM2hj73n9pt1jUfo"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "747838862211-6o76ot56qmvgkae0npehnv22oa5kc6uc.apps.googleusercontent.com",
+              "client_id": "750578139084-hssjfvsqedeo211ihooufeu5vemnk7a0.apps.googleusercontent.com",
               "client_type": 3
             },
             {
-              "client_id": "747838862211-uqvrmv7igttva75upqnq2u0dup1j8pbn.apps.googleusercontent.com",
+              "client_id": "750578139084-rsif40qarpilri0f6pajiqkevssf9t2j.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
                 "bundle_id": "com.example.appQuizSchool"

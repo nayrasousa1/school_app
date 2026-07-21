@@ -34,10 +34,6 @@ Depois, atualize `main.dart` para usar as opções geradas:
 ```dart
 import 'firebase_options.dart';
 
-await Firebase.initializeApp(
-  options: DefaultFirebaseOptions.currentPlatform,
-);
-```
 
 **Opção B — Manual:**
 

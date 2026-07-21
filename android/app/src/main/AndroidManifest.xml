@@ -41,5 +41,14 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- CORREÇÃO — necessário para o Credential Manager (google_sign_in
+             v7) enxergar o Google Play Services / Google Play em dispositivos
+             com Android 11+ (package visibility). Sem isso, authenticate()
+             pode falhar com GoogleSignInException [16] "Account reauth
+             failed" mesmo com credenciais corretas. -->
+        <package android:name="com.google.android.gms"/>
+        <intent>
+            <action android:name="com.google.android.gms.auth.api.identity.SERVICE_INTERFACE"/>
+        </intent>
     </queries>
 </manifest>

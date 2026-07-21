@@ -1,56 +1,113 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-// import '../models/app_user.dart';
 import '../models/models.dart';
+import 'user_repository.dart';
 
 
 class AuthRepository {
   final _auth = FirebaseAuth.instance;
+  final UserRepository _userRepo;
 
-  AppUser _toAppUser(User u, String provider) => AppUser(
-    uid: u.uid,
-    name: u.displayName ?? u.email?.split('@').first ?? 'Aluno',
-    school: '',
-    classRoom: '',
-    xp: 0,
-    level: 1,
-    streakDays: 0,
-    totalCorrect: 0,
-    medalIds: const [],
-    lastPlayedAt: null,
-  );
+  AuthRepository({UserRepository? userRepository})
+      : _userRepo = userRepository ?? UserRepository();
+
+  AppUser _toAppUser(
+    User u,
+    String provider, {
+    String school = '',
+    String classRoom = '',
+    String? nameOverride,
+  }) =>
+      AppUser(
+        uid: u.uid,
+        name: nameOverride ??
+            u.displayName ??
+            u.email?.split('@').first ??
+            'Aluno',
+        school: school,
+        classRoom: classRoom,
+        xp: 0,
+        level: 1,
+        streakDays: 0,
+        totalCorrect: 0,
+        medalIds: const [],
+        lastPlayedAt: null,
+      );
+
+  Future<AppUser> _persistAndLoad(
+    User u,
+    String provider, {
+    String school = '',
+    String classRoom = '',
+    String? nameOverride,
+  }) async {
+    final candidate = _toAppUser(
+      u,
+      provider,
+      school: school,
+      classRoom: classRoom,
+      nameOverride: nameOverride,
+    );
+    return _userRepo.getOrCreate(candidate);
+  }
 
   Future<AppUser> signInWithEmail(String email, String pass) async {
     final cred = await _auth.signInWithEmailAndPassword(
       email: email,
       password: pass,
     );
-    return _toAppUser(cred.user!, 'email');
+    return _persistAndLoad(cred.user!, 'email');
   }
 
-  Future<AppUser> registerWithEmail(String email, String pass, String name) async {
+  Future<AppUser> registerWithEmail(
+    String email,
+    String pass,
+    String name, {
+    String school = '',
+    String classRoom = '',
+  }) async {
     final cred = await _auth.createUserWithEmailAndPassword(
       email: email,
       password: pass,
     );
     await cred.user!.updateDisplayName(name);
-    return _toAppUser(cred.user!, 'email');
+    return _persistAndLoad(
+      cred.user!,
+      'email',
+      school: school,
+      classRoom: classRoom,
+      nameOverride: name,
+    );
   }
 
+  // CORREÇÃO — google_sign_in v7 quebrou a API em várias versões:
+  //   v7: construtor GoogleSignIn() removido → usar GoogleSignIn.instance
+  //   v7: signIn() removido → usar authenticate()
+  //   v7: googleUser.authentication virou síncrono (sem await)
+  //   v7: initialize() deve ser chamado UMA VEZ no startup (veja main.dart)
+  //
+  // O fluxo correto na v7 é:
+  //   1. await GoogleSignIn.instance.signOut()  ← limpa sessão anterior
+  //   2. await GoogleSignIn.instance.authenticate()  ← abre o seletor de conta
+  //   3. googleUser.authentication  ← síncrono na v7, sem await
   Future<AppUser?> signInWithGoogle() async {
-    final googleSignIn = GoogleSignIn.instance;
+    // Limpa sessão anterior para garantir que o seletor de contas apareça
+    await GoogleSignIn.instance.signOut();
 
-    await googleSignIn.initialize();
+    // authenticate() é o substituto de signIn() na v7
+    final googleUser = await GoogleSignIn.instance.authenticate();
 
-    final googleUser = await googleSignIn.authenticate();
-
+    // Na v7, .authentication é síncrono e só expõe idToken.
+    // O accessToken foi separado para um fluxo de autorização distinto;
+    // o Firebase aceita o credential apenas com idToken.
     final googleAuth = googleUser.authentication;
+
     final credential = GoogleAuthProvider.credential(
       idToken: googleAuth.idToken,
     );
 
     final cred = await _auth.signInWithCredential(credential);
-    return _toAppUser(cred.user!, 'google');
+    return _persistAndLoad(cred.user!, 'google');
   }
 
   Future<void> sendPhoneCode({
@@ -75,11 +132,20 @@ class AuthRepository {
       smsCode: smsCode,
     );
     final cred = await _auth.signInWithCredential(credential);
-    return _toAppUser(cred.user!, 'phone');
+    return _persistAndLoad(cred.user!, 'phone');
+  }
+
+  // Busca o documento salvo no Firestore para o uid atual.
+  // Usado na restauração de sessão (quando o Firebase já tem sessão ativa
+  // mas o app foi reiniciado e precisa recarregar os dados do aluno).
+  Future<AppUser?> fetchCurrentUser(String uid) async {
+    return _userRepo.fetch(uid);
   }
 
   Future<void> signOut() async {
     await _auth.signOut();
-    await GoogleSignIn.instance.signOut();
+    try {
+      await GoogleSignIn.instance.signOut();
+    } catch (_) {}
   }
 }

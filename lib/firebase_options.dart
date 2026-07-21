@@ -4,16 +4,6 @@ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 
-/// Default [FirebaseOptions] for use with your Firebase apps.
-///
-/// Example:
-/// ```dart
-/// import 'firebase_options.dart';
-/// // ...
-/// await Firebase.initializeApp(
-///   options: DefaultFirebaseOptions.currentPlatform,
-/// );
-/// ```
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
@@ -50,12 +40,18 @@ class DefaultFirebaseOptions {
     measurementId: 'G-D7FGM9J96J',
   );
 
+  // CORRIGIDO: estes valores agora batem com android/app/google-services.json.
+  // Antes apontavam para o projeto Firebase "school-app-20262", enquanto o
+  // google-services.json (usado pelo Gradle/plugin nativo) apontava para
+  // "app-quiz-school" — dois projetos Firebase diferentes ao mesmo tempo.
+  // Esse conflito faz o Firebase.initializeApp() nativo divergir do Dart e
+  // é a causa mais provável do app travar/não inicializar no Android.
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDbcd6I2NVgup9YShflufjRDDH6uRGASG8',
-    appId: '1:747838862211:android:1647bb88bb4bb95da6fcb6',
-    messagingSenderId: '747838862211',
-    projectId: 'school-app-20262',
-    storageBucket: 'school-app-20262.firebasestorage.app',
+    apiKey: 'AIzaSyBabjGkohR43Ea18DfNM2hj73n9pt1jUfo',
+    appId: '1:750578139084:android:0b072b65045cc36049e769',
+    messagingSenderId: '750578139084',
+    projectId: 'app-quiz-school',
+    storageBucket: 'app-quiz-school.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(

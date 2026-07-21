@@ -93,10 +93,12 @@ class _HomeContent extends ConsumerWidget {
                         style: AppText.accentStyle.copyWith(fontSize: 12)),
                   ),
                   onSelected: (value) async {
-                    if (value == 'medals') {
+                    if (value == 'profile') {
+                      Navigator.of(context).pushNamed('/profile');
+                    } else if (value == 'medals') {
                       Navigator.of(context).pushNamed('/medals');
                     } else if (value == 'logout') {
-                      await ref.read(authServiceProvider).logout();
+                      await ref.read(localProfileServiceProvider).logout();
                       ref.read(currentUserProvider.notifier).clearUser();
                       if (context.mounted) {
                         Navigator.of(context)
@@ -105,6 +107,13 @@ class _HomeContent extends ConsumerWidget {
                     }
                   },
                   itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'profile',
+                      child: Row(children: [
+                        const Text('👤 '),
+                        Text('Meu Perfil', style: AppText.body),
+                      ]),
+                    ),
                     PopupMenuItem(
                       value: 'medals',
                       child: Row(children: [

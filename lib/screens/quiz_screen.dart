@@ -54,16 +54,43 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
       final state = ref.read(quizProvider);
       if (state == null || state.answered) return;
       ref.read(quizProvider.notifier).tickTimer();
+      // CORREÇÃO — quando o tempo se esgota, tickTimer() marca
+      // answered = true (sem resposta selecionada), mas nada disparava o
+      // modal de feedback: as opções ficavam desabilitadas e a tela
+      // travava sem explicação nem botão para avançar. Agora, assim que o
+      // tempo acaba, o mesmo fluxo de feedback usado ao responder é
+      // acionado.
+      final updated = ref.read(quizProvider);
+      if (updated != null && updated.answered && !_feedbackVisible) {
+        _timer?.cancel();
+        _scheduleFeedback();
+      }
     });
   }
+
+  // CORREÇÃO — antes o modal de feedback (quase opaco, cobre a tela toda)
+  // aparecia no mesmo frame em que a opção era marcada como certa/errada.
+  // Resultado: o usuário nunca chegava a ver o verde/vermelho nas opções,
+  // só o ✅/❌ genérico do modal — daí a sensação de "muito rápido".
+  // Agora há uma pequena pausa (options ficam visíveis e coloridas) antes
+  // do modal subir.
+  static const _revealDelay = Duration(milliseconds: 1500);
 
   void _onAnswer(int index) {
     _timer?.cancel();
     ref.read(quizProvider.notifier).selectAnswer(index);
-    _showFeedback();
+    _scheduleFeedback();
+  }
+
+  void _scheduleFeedback() {
+    Future.delayed(_revealDelay, () {
+      if (!mounted) return;
+      _showFeedback();
+    });
   }
 
   void _showFeedback() {
+    if (!mounted) return;
     setState(() => _feedbackVisible = true);
     _feedbackController.forward(from: 0);
   }
@@ -225,6 +252,9 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
                                 quizState.currentQuestion.correctIndex,
                             explanation:
                                 quizState.currentQuestion.explanation,
+                            correctAnswerLabel: quizState.currentQuestion
+                                .options[quizState.currentQuestion.correctIndex],
+                            timedOut: quizState.selectedAnswer == -1,
                             xpGained: quizState.selectedAnswer ==
                                     quizState.currentQuestion.correctIndex
                                 ? widget.difficulty.xpPerCorrect
@@ -247,12 +277,16 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
 class _FeedbackPanel extends StatelessWidget {
   final bool isCorrect;
   final String explanation;
+  final String correctAnswerLabel;
+  final bool timedOut;
   final int xpGained;
   final VoidCallback onNext;
 
   const _FeedbackPanel({
     required this.isCorrect,
     required this.explanation,
+    required this.correctAnswerLabel,
+    required this.timedOut,
     required this.xpGained,
     required this.onNext,
   });
@@ -278,11 +312,29 @@ class _FeedbackPanel extends StatelessWidget {
           Text(isCorrect ? '✅' : '❌', style: const TextStyle(fontSize: 56)),
           const SizedBox(height: 10),
           Text(
-            isCorrect ? 'Correto!' : 'Quase lá!',
+            isCorrect
+                ? 'Correto!'
+                : (timedOut ? 'Tempo esgotado!' : 'Quase lá!'),
             style: AppText.heading2.copyWith(
               color: isCorrect ? AppTheme.success : AppTheme.error,
             ),
           ),
+          // CORREÇÃO — quando o usuário errava (ou o tempo acabava), o
+          // modal só mostrava a explicação genérica da pergunta, sem
+          // repetir qual era a resposta certa. Como o modal cobre a lista
+          // de opções, isso deixava a informação mais importante escondida.
+          // Agora a resposta correta aparece de forma explícita aqui.
+          if (!isCorrect) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Resposta certa: $correctAnswerLabel',
+              style: AppText.body.copyWith(
+                color: AppTheme.success,
+                fontWeight: FontWeight.bold,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
           const SizedBox(height: 8),
           Text(
             explanation,

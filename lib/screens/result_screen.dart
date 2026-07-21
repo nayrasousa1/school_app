@@ -42,7 +42,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
       if (user != null) {
         final oldMedals = Set<String>.from(user.medalIds);
         final updated   = await ref
-            .read(authServiceProvider)
+            .read(localProfileServiceProvider)
             .saveQuizResult(user: user, result: widget.result);
         final newMedals = updated.medalIds
             .where((id) => !oldMedals.contains(id))

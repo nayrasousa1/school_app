@@ -25,7 +25,6 @@ class RankingScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
               Container(
                 color: AppTheme.bgCard,
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
@@ -63,13 +62,10 @@ class RankingScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-
-              // Lista
               Expanded(
                 child: rankingAsync.when(
                   loading: () => const Center(
-                    child:
-                        CircularProgressIndicator(color: AppTheme.accent),
+                    child: CircularProgressIndicator(color: AppTheme.accent),
                   ),
                   error: (_, __) => Center(
                     child: Column(
@@ -117,8 +113,7 @@ class _TabChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
           color: active
               ? AppTheme.accent.withOpacity(0.15)
@@ -180,7 +175,15 @@ class MedalsScreen extends ConsumerWidget {
                       crossAxisCount: 2,
                       mainAxisSpacing: 12,
                       crossAxisSpacing: 12,
-                      childAspectRatio: 1.1,
+                      // CORREÇÃO — childAspectRatio: 1.1 deixava o card
+                      // achatado demais: descrições longas estouravam a
+                      // altura disponível, o Flutter tentava expandir o
+                      // item e um dos cards acabava ocupando a largura
+                      // total da tela (parecia um "botão grande"). Usar
+                      // mainAxisExtent fixa a altura em px, independente
+                      // do conteúdo, e o texto usa overflow: ellipsis
+                      // para não vazar.
+                      mainAxisExtent: 150,
                     ),
                     itemCount: Medal.allMedals.length,
                     itemBuilder: (_, i) {
@@ -209,34 +212,38 @@ class _MedalCard extends StatelessWidget {
         opacity: unlocked ? 1.0 : 0.4,
         duration: const Duration(milliseconds: 300),
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           decoration: BoxDecoration(
             color: unlocked ? AppTheme.bgCard : AppTheme.bgCardDark,
             borderRadius: BorderRadius.circular(18),
             border: unlocked
-                ? Border.all(
-                    color: AppTheme.purple.withOpacity(0.5))
+                ? Border.all(color: AppTheme.purple.withOpacity(0.5))
                 : null,
           ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 unlocked ? medal.emoji : '🔒',
-                style: const TextStyle(fontSize: 36),
+                style: const TextStyle(fontSize: 32),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(
                 medal.title,
                 style: AppText.body.copyWith(
-                    fontWeight: FontWeight.w700, fontSize: 13),
+                    fontWeight: FontWeight.w700, fontSize: 12),
                 textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 3),
               Text(
                 medal.description,
-                style: AppText.bodyMuted.copyWith(fontSize: 11),
+                style: AppText.bodyMuted.copyWith(fontSize: 10),
                 textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
