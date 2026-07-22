@@ -30,7 +30,10 @@ class AppTheme {
   static LinearGradient cardGradient(Color color) => LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [color, color.withOpacity(0.75)],
+       colors: [
+          color,
+          color.withValues(alpha: 0.75),
+        ],
       );
 
   // ── Tema principal ────────────────────────────────────────────

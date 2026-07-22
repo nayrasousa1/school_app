@@ -3,12 +3,45 @@
 // ─────────────────────────────────────────────
 
 // Matérias disponíveis
-enum Subject { portugues, matematica }
+enum Subject {
+  portugues,
+  matematica,
+  geografia,
+}
 
 extension SubjectExt on Subject {
-  String get label => this == Subject.portugues ? 'Português' : 'Matemática';
-  String get emoji => this == Subject.portugues ? '📚' : '🔢';
-  String get id => this == Subject.portugues ? 'port' : 'math';
+  String get label {
+    switch (this) {
+      case Subject.portugues:
+        return 'Português';
+      case Subject.matematica:
+        return 'Matemática';
+      case Subject.geografia:
+        return 'Geografia';
+    }
+  }
+
+  String get emoji {
+    switch (this) {
+      case Subject.portugues:
+        return '📚';
+      case Subject.matematica:
+        return '🔢';
+      case Subject.geografia:
+        return '🌍';
+    }
+  }
+
+  String get id {
+    switch (this) {
+      case Subject.portugues:
+        return 'port';
+      case Subject.matematica:
+        return 'math';
+      case Subject.geografia:
+        return 'geo';
+    }
+  }
 }
 
 // Níveis de dificuldade
@@ -82,7 +115,12 @@ class Question {
 
   factory Question.fromMap(Map<String, dynamic> map) => Question(
         id: map['id'] as String? ?? '',
-        subject: map['subject'] == 'port' ? Subject.portugues : Subject.matematica,
+       subject: switch (map['subject']) {
+          'port' => Subject.portugues,
+          'math' => Subject.matematica,
+          'geo' => Subject.geografia,
+          _ => Subject.portugues,
+        },
         difficulty: _parseDiff(map['difficulty'] as String?),
         text: map['text'] as String? ?? '',
         options: List<String>.from(map['options'] as List? ?? []),
@@ -286,7 +324,15 @@ class Medal {
         emoji: '🔢',
         title: 'Mestre da Matemática',
         description: 'Complete todas as trilhas de Matemática'),
+
+        Medal(
+      id: 'geo_master',
+      emoji: '🌍',
+      title: 'Mestre da Geografia',
+      description: 'Complete todas as trilhas de Geografia',
+    ),
   ];
+
 }
 
 // ── Ranking ───────────────────────────────────

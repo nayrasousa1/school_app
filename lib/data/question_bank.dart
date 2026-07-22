@@ -8,7 +8,7 @@ import '../models/models.dart';
 class QuestionBank {
   const QuestionBank._();
 
-  static List<Question> get all => [..._port, ..._math];
+  static List<Question> get all => [..._port, ..._math,..._geo,];
 
   static List<Question> forSubjectAndDifficulty(
     Subject subject,
@@ -359,6 +359,178 @@ class QuestionBank {
       options: ['18', '20', '23', '25'],
       correctIndex: 2,
       explanation: 'a₅ = a₁ + (n−1)·r = 3 + 4×5 = 3 + 20 = 23.',
+    ),
+  ];
+  // ── GEOGRAFIA ─────────────────────────────────────────────────
+
+  static const List<Question> _geo = [
+    // FÁCIL
+    Question(
+      id: 'g_f_01',
+      subject: Subject.geografia,
+      difficulty: Difficulty.facil,
+      text: 'Qual é a capital do Brasil?',
+      options: ['Rio de Janeiro', 'Brasília', 'São Paulo', 'Salvador'],
+      correctIndex: 1,
+      explanation: 'Brasília é a capital do Brasil desde 1960.',
+    ),
+
+    Question(
+      id: 'g_f_02',
+      subject: Subject.geografia,
+      difficulty: Difficulty.facil,
+      text: 'Qual é o maior estado brasileiro em extensão territorial?',
+      options: ['Amazonas', 'Pará', 'Mato Grosso', 'Bahia'],
+      correctIndex: 0,
+      explanation: 'O Amazonas é o maior estado do Brasil em área.',
+    ),
+
+    Question(
+      id: 'g_f_03',
+      subject: Subject.geografia,
+      difficulty: Difficulty.facil,
+      text: 'Qual é o maior oceano do planeta?',
+      options: ['Atlântico', 'Índico', 'Pacífico', 'Ártico'],
+      correctIndex: 2,
+      explanation: 'O Oceano Pacífico é o maior do planeta.',
+    ),
+
+    Question(
+      id: 'g_f_04',
+      subject: Subject.geografia,
+      difficulty: Difficulty.facil,
+      text: 'Qual é o rio mais extenso do mundo?',
+      options: ['Rio Amazonas', 'Rio Nilo', 'Rio Paraná', 'Rio São Francisco'],
+      correctIndex: 0,
+      explanation: 'O Rio Amazonas é considerado o mais extenso do mundo.',
+    ),
+
+    Question(
+      id: 'g_f_05',
+      subject: Subject.geografia,
+      difficulty: Difficulty.facil,
+      text: 'Quantos continentes existem atualmente?',
+      options: ['5', '6', '7', '8'],
+      correctIndex: 2,
+      explanation: 'O modelo mais utilizado considera sete continentes.',
+    ),
+
+    // MÉDIO
+    Question(
+      id: 'g_m_01',
+      subject: Subject.geografia,
+      difficulty: Difficulty.medio,
+      text: 'Qual é o maior bioma brasileiro?',
+      options: ['Caatinga', 'Pantanal', 'Amazônia', 'Pampa'],
+      correctIndex: 2,
+      explanation: 'A Amazônia é o maior bioma do Brasil.',
+    ),
+
+    Question(
+      id: 'g_m_02',
+      subject: Subject.geografia,
+      difficulty: Difficulty.medio,
+      text: 'O relevo predominante no Brasil é formado principalmente por:',
+      options: ['Montanhas', 'Planaltos e planícies', 'Vulcões', 'Geleiras'],
+      correctIndex: 1,
+      explanation:
+          'O território brasileiro possui predominância de planaltos e planícies.',
+    ),
+
+    Question(
+      id: 'g_m_03',
+      subject: Subject.geografia,
+      difficulty: Difficulty.medio,
+      text: 'Qual é o clima predominante na Região Norte do Brasil?',
+      options: ['Semiárido', 'Equatorial', 'Subtropical', 'Temperado'],
+      correctIndex: 1,
+      explanation: 'Na Região Norte predomina o clima equatorial.',
+    ),
+
+    Question(
+      id: 'g_m_04',
+      subject: Subject.geografia,
+      difficulty: Difficulty.medio,
+      text: 'Qual é o principal gás responsável pelo efeito estufa?',
+      options: ['Oxigênio', 'Nitrogênio', 'Gás Carbônico (CO₂)', 'Hidrogênio'],
+      correctIndex: 2,
+      explanation:
+          'O dióxido de carbono (CO₂) é um dos principais gases do efeito estufa.',
+    ),
+
+    Question(
+      id: 'g_m_05',
+      subject: Subject.geografia,
+      difficulty: Difficulty.medio,
+      text: 'Qual destes estados pertence à Região Nordeste?',
+      options: ['Paraná', 'Maranhão', 'Rondônia', 'Goiás'],
+      correctIndex: 1,
+      explanation: 'O Maranhão faz parte da Região Nordeste.',
+    ),
+
+    // DIFÍCIL
+    Question(
+      id: 'g_d_01',
+      subject: Subject.geografia,
+      difficulty: Difficulty.dificil,
+      text: 'As placas tectônicas são responsáveis principalmente por:',
+      options: [
+        'Movimento das marés',
+        'Terremotos e vulcanismo',
+        'Mudanças climáticas',
+        'Formação das nuvens'
+      ],
+      correctIndex: 1,
+      explanation: 'O movimento das placas provoca terremotos e vulcões.',
+    ),
+
+    Question(
+      id: 'g_d_02',
+      subject: Subject.geografia,
+      difficulty: Difficulty.dificil,
+      text:
+          'O processo de desgaste das rochas pela ação da água, vento e temperatura chama-se:',
+      options: ['Sedimentação', 'Intemperismo', 'Vulcanismo', 'Tectonismo'],
+      correctIndex: 1,
+      explanation:
+          'Intemperismo é o conjunto de processos que desgastam as rochas.',
+    ),
+
+    Question(
+      id: 'g_d_03',
+      subject: Subject.geografia,
+      difficulty: Difficulty.dificil,
+      text: 'Qual é a camada mais externa da Terra?',
+      options: ['Núcleo', 'Manto', 'Crosta', 'Astenosfera'],
+      correctIndex: 2,
+      explanation: 'A crosta terrestre é a camada mais externa do planeta.',
+    ),
+
+    Question(
+      id: 'g_d_04',
+      subject: Subject.geografia,
+      difficulty: Difficulty.dificil,
+      text: 'O movimento de rotação da Terra dura aproximadamente:',
+      options: ['12 horas', '24 horas', '30 dias', '365 dias'],
+      correctIndex: 1,
+      explanation: 'A rotação terrestre ocorre em aproximadamente 24 horas.',
+    ),
+
+    Question(
+      id: 'g_d_05',
+      subject: Subject.geografia,
+      difficulty: Difficulty.dificil,
+      text:
+          'Qual processo é responsável pela formação das rochas sedimentares?',
+      options: [
+        'Solidificação do magma',
+        'Metamorfismo',
+        'Acúmulo e compactação de sedimentos',
+        'Derretimento das rochas'
+      ],
+      correctIndex: 2,
+      explanation:
+          'As rochas sedimentares formam-se pelo acúmulo, compactação e cimentação de sedimentos.',
     ),
   ];
 }

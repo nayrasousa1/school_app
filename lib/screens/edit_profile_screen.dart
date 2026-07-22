@@ -180,10 +180,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         'complemento':  _complCtrl.text.trim(),
       });
 
-      // Atualiza o estado do provider com os novos dados de escola/turma
-      final updated = user.copyWith();
-      // copyWith não tem name/school/classRoom pois são imutáveis no modelo —
-      // recarrega o documento completo do Firestore para refletir no provider
+    
       final snap = await FirebaseFirestore.instance
           .collection('users')
           .doc(user.uid)

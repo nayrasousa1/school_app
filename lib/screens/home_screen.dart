@@ -188,6 +188,15 @@ class _HomeContent extends ConsumerWidget {
                   arguments: Subject.matematica,
                 ),
               ),
+              MateriaCard(
+                subject: Subject.geografia,
+                progress: 0.0,
+                level: 1,
+                onTap: () => Navigator.of(context).pushNamed(
+                  '/level-select',
+                  arguments: Subject.geografia,
+                ),
+              ),
               const MateriaCard(subject: Subject.portugues, locked: true),
               const MateriaCard(subject: Subject.matematica, locked: true),
             ]),

@@ -144,9 +144,18 @@ class MateriaCard extends StatelessWidget {
     this.onTap,
   });
 
-  Color get _color => subject == Subject.portugues
-      ? const Color(0xFF7C3AED)
-      : const Color(0xFF0891B2);
+  Color get _color {
+    switch (subject) {
+      case Subject.portugues:
+        return const Color(0xFF7C3AED);
+
+      case Subject.matematica:
+        return const Color(0xFF0891B2);
+
+      case Subject.geografia:
+        return const Color(0xFF059669); // Verde
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
