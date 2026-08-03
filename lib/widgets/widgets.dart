@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
 import '../models/models.dart';
 import '../core/theme/app_theme.dart';
+import '../services/sound_service.dart';
+
+export 'user_avatar.dart';
 
 // ─────────────────────────────────────────────
 //  BOTÃO PRIMÁRIO
@@ -20,23 +23,27 @@ class AppButton extends StatelessWidget {
     this.icon,
   });
 
+  void _onTap() {
+    if (onTap == null) return;
+    SoundService.instance.tocar(SomTipo.clique);
+    onTap!();
+  }
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       child: outlined
           ? OutlinedButton.icon(
-              onPressed: onTap,
-              icon: icon != null
-                  ? Icon(icon, size: 18)
-                  : const SizedBox.shrink(),
+              onPressed: onTap == null ? null : _onTap,
+              icon:
+                  icon != null ? Icon(icon, size: 18) : const SizedBox.shrink(),
               label: Text(label),
             )
           : ElevatedButton.icon(
-              onPressed: onTap,
-              icon: icon != null
-                  ? Icon(icon, size: 18)
-                  : const SizedBox.shrink(),
+              onPressed: onTap == null ? null : _onTap,
+              icon:
+                  icon != null ? Icon(icon, size: 18) : const SizedBox.shrink(),
               label: Text(label),
             ),
     );
@@ -116,8 +123,8 @@ class StreakBadge extends StatelessWidget {
           ),
           Text(
             '$days',
-            style: AppText.heading1
-                .copyWith(color: AppTheme.accent, fontSize: 26),
+            style:
+                AppText.heading1.copyWith(color: AppTheme.accent, fontSize: 26),
           ),
         ],
       ),
@@ -160,7 +167,12 @@ class MateriaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: locked ? null : onTap,
+      onTap: locked || onTap == null
+          ? null
+          : () {
+              SoundService.instance.tocar(SomTipo.clique);
+              onTap!();
+            },
       child: AnimatedOpacity(
         opacity: locked ? 0.5 : 1.0,
         duration: const Duration(milliseconds: 200),
@@ -262,8 +274,7 @@ class OptionButton extends StatelessWidget {
       onTap: state == OptionState.idle ? onTap : null,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: _bg,
           borderRadius: BorderRadius.circular(14),
@@ -281,16 +292,15 @@ class OptionButton extends StatelessWidget {
               child: Center(
                 child: Text(
                   index < _letters.length ? _letters[index] : '?',
-                  style: AppText.body.copyWith(
-                      fontWeight: FontWeight.w700, fontSize: 13),
+                  style: AppText.body
+                      .copyWith(fontWeight: FontWeight.w700, fontSize: 13),
                 ),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(child: Text(label, style: AppText.body)),
             if (state == OptionState.correct)
-              const Icon(Icons.check_circle,
-                  color: AppTheme.success, size: 18),
+              const Icon(Icons.check_circle, color: AppTheme.success, size: 18),
             if (state == OptionState.wrong)
               const Icon(Icons.cancel, color: AppTheme.error, size: 18),
           ],
@@ -373,9 +383,7 @@ class RankingCard extends StatelessWidget {
                   entry.schoolName,
                   style: AppText.body.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: isCurrentSchool
-                        ? const Color(0xFFC4B5FD)
-                        : null,
+                    color: isCurrentSchool ? const Color(0xFFC4B5FD) : null,
                   ),
                 ),
                 Text(

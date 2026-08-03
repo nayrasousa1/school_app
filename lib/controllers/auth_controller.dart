@@ -7,12 +7,12 @@ import '../models/models.dart';
 // Providers do Riverpod
 final authRepositoryProvider = Provider((_) => AuthRepository());
 final firebaseAuthServiceProvider = Provider(
-      (ref) => AuthService(ref.read(authRepositoryProvider)),
+  (ref) => AuthService(ref.read(authRepositoryProvider)),
 );
 
 final currentUserProvider =
-StateNotifierProvider<AuthController, AsyncValue<AppUser?>>(
-      (ref) => AuthController(ref.read(firebaseAuthServiceProvider)),
+    StateNotifierProvider<AuthController, AsyncValue<AppUser?>>(
+  (ref) => AuthController(ref.read(firebaseAuthServiceProvider)),
 );
 
 class AuthController extends StateNotifier<AsyncValue<AppUser?>> {

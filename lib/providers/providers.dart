@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/models.dart';
 import '../data/question_bank.dart';
@@ -19,17 +20,42 @@ final localProfileServiceProvider =
 //  RANKING — keepAlive para não reler entre telas
 // ─────────────────────────────────────────────
 final rankingProvider = FutureProvider<List<RankingEntry>>((ref) async {
-  ref.keepAlive(); // mantém o cache ao navegar entre HomeScreen e RankingScreen
-  return const [
-    RankingEntry(schoolName: 'E. M. Gonçalves Dias',   totalPoints: 3240, studentCount: 28, position: 1),
-    RankingEntry(schoolName: 'E. E. Dep. José Sarney', totalPoints: 2980, studentCount: 24, position: 2),
-    RankingEntry(schoolName: 'E. M. João Lisboa',      totalPoints: 2510, studentCount: 21, position: 3),
-    RankingEntry(schoolName: 'E. M. Marly Sarney',     totalPoints: 1990, studentCount: 18, position: 4),
-    RankingEntry(schoolName: 'E. M. Castro Alves',     totalPoints: 1740, studentCount: 16, position: 5),
-    RankingEntry(schoolName: 'E. M. Tiradentes',       totalPoints: 1320, studentCount: 14, position: 6),
-    RankingEntry(schoolName: 'E. M. Coelho Neto',      totalPoints:  980, studentCount: 11, position: 7),
-    RankingEntry(schoolName: 'E. M. Viriato Corrêa',   totalPoints:  760, studentCount:  9, position: 8),
-  ];
+  ref.keepAlive();
+
+  final snapshot = await FirebaseFirestore.instance.collection('users').get();
+
+  final Map<String, int> escolaXP = {};
+  final Map<String, int> escolaAlunos = {};
+
+  for (final doc in snapshot.docs) {
+    final data = doc.data();
+
+    final escola = (data['school'] ?? '').toString().trim();
+
+    if (escola.isEmpty) continue;
+
+    final xp = (data['xp'] ?? 0) as int;
+
+    escolaXP[escola] = (escolaXP[escola] ?? 0) + xp;
+    escolaAlunos[escola] = (escolaAlunos[escola] ?? 0) + 1;
+  }
+
+  final ranking = escolaXP.entries.toList()
+    ..sort((a, b) => b.value.compareTo(a.value));
+
+  return List.generate(
+    ranking.length,
+    (index) {
+      final escola = ranking[index].key;
+
+      return RankingEntry(
+        schoolName: escola,
+        totalPoints: ranking[index].value,
+        studentCount: escolaAlunos[escola] ?? 0,
+        position: index + 1,
+      );
+    },
+  );
 });
 
 // ─────────────────────────────────────────────
@@ -54,7 +80,8 @@ class QuizState {
 
   Question get currentQuestion => questions[currentIndex];
   int get totalQuestions => questions.length;
-  double get progress => totalQuestions == 0 ? 0 : currentIndex / totalQuestions;
+  double get progress =>
+      totalQuestions == 0 ? 0 : currentIndex / totalQuestions;
   bool get finished => answered && currentIndex >= totalQuestions - 1;
 
   QuizState copyWith({
@@ -65,28 +92,28 @@ class QuizState {
     int? correctCount,
   }) {
     return QuizState(
-      questions:      questions,
-      currentIndex:   currentIndex   ?? this.currentIndex,
+      questions: questions,
+      currentIndex: currentIndex ?? this.currentIndex,
       selectedAnswer: selectedAnswer ?? this.selectedAnswer,
-      answered:       answered       ?? this.answered,
-      timerSeconds:   timerSeconds   ?? this.timerSeconds,
-      correctCount:   correctCount   ?? this.correctCount,
+      answered: answered ?? this.answered,
+      timerSeconds: timerSeconds ?? this.timerSeconds,
+      correctCount: correctCount ?? this.correctCount,
     );
   }
 }
 
 class QuizNotifier extends StateNotifier<QuizState?> {
-  Subject?    _subject;
+  Subject? _subject;
   Difficulty? _difficulty;
 
   QuizNotifier() : super(null);
 
   void startQuiz(Subject subject, Difficulty difficulty) {
-    _subject    = subject;
+    _subject = subject;
     _difficulty = difficulty;
     final questions = QuestionBank.forSubjectAndDifficulty(subject, difficulty);
     state = QuizState(
-      questions:    questions.take(5).toList(),
+      questions: questions.take(5).toList(),
       currentIndex: 0,
       timerSeconds: difficulty.timerSeconds,
     );
@@ -107,9 +134,9 @@ class QuizNotifier extends StateNotifier<QuizState?> {
     if (s == null || s.answered) return;
     final isCorrect = index == s.currentQuestion.correctIndex;
     state = s.copyWith(
-      answered:       true,
+      answered: true,
       selectedAnswer: index,
-      correctCount:   s.correctCount + (isCorrect ? 1 : 0),
+      correctCount: s.correctCount + (isCorrect ? 1 : 0),
     );
   }
 
@@ -117,7 +144,7 @@ class QuizNotifier extends StateNotifier<QuizState?> {
     final s = state;
     if (s == null) return;
     state = QuizState(
-      questions:    s.questions,
+      questions: s.questions,
       currentIndex: s.currentIndex + 1,
       timerSeconds: _difficulty!.timerSeconds,
       correctCount: s.correctCount,
@@ -128,12 +155,12 @@ class QuizNotifier extends StateNotifier<QuizState?> {
     final s = state;
     if (s == null || _subject == null || _difficulty == null) return null;
     return QuizResult(
-      subject:        _subject!,
-      difficulty:     _difficulty!,
+      subject: _subject!,
+      difficulty: _difficulty!,
       totalQuestions: s.totalQuestions,
       correctAnswers: s.correctCount,
-      xpEarned:       s.correctCount * _difficulty!.xpPerCorrect,
-      completedAt:    DateTime.now(),
+      xpEarned: s.correctCount * _difficulty!.xpPerCorrect,
+      completedAt: DateTime.now(),
     );
   }
 }

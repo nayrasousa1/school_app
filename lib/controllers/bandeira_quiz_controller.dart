@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/estado_bandeira.dart';
+import '../services/sound_service.dart';
 
 class QuestaoBandeira {
   final EstadoBandeira correta;
@@ -92,10 +93,17 @@ BandeiraQuizController({required this.dificuldade}) {
     ultimaRespostaCorreta = correta;
 
     if (correta) {
+      SoundService.instance.tocar(SomTipo.acerto);
       pontuacao += 10;
       acertosSessao++;
       await _registrarAcertoGlobal();
+      // Se uma conquista foi desbloqueada, o som de conquista sobrepõe
+      // o som de acerto (SoundService.tocar() para o som anterior).
+      if (novasConquistas.isNotEmpty) {
+        SoundService.instance.tocar(SomTipo.conquista);
+      }
     } else {
+      SoundService.instance.tocar(SomTipo.erro);
       vidas--;
       erradosSessao++;
     }

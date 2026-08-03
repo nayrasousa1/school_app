@@ -5,6 +5,7 @@ import '../widgets/widgets.dart';
 import '../models/models.dart';
 import '../core/theme/app_theme.dart';
 import '../providers/providers.dart';
+import '../services/sound_service.dart';
 
 class QuizScreen extends ConsumerStatefulWidget {
   final Subject subject;
@@ -78,6 +79,9 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
 
   void _onAnswer(int index) {
     _timer?.cancel();
+    final correctIndex = ref.read(quizProvider)!.currentQuestion.correctIndex;
+    SoundService.instance
+        .tocar(index == correctIndex ? SomTipo.acerto : SomTipo.erro);
     ref.read(quizProvider.notifier).selectAnswer(index);
     _scheduleFeedback();
   }
@@ -227,7 +231,9 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
                               label: q.options[i],
                               index: i,
                               state: optState,
-                              onTap: quizState.answered ? null : () => _onAnswer(i),
+                              onTap: quizState.answered
+                                  ? null
+                                  : () => _onAnswer(i),
                             ),
                           );
                         },
@@ -250,10 +256,10 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
                           child: _FeedbackPanel(
                             isCorrect: quizState.selectedAnswer ==
                                 quizState.currentQuestion.correctIndex,
-                            explanation:
-                                quizState.currentQuestion.explanation,
-                            correctAnswerLabel: quizState.currentQuestion
-                                .options[quizState.currentQuestion.correctIndex],
+                            explanation: quizState.currentQuestion.explanation,
+                            correctAnswerLabel:
+                                quizState.currentQuestion.options[
+                                    quizState.currentQuestion.correctIndex],
                             timedOut: quizState.selectedAnswer == -1,
                             xpGained: quizState.selectedAnswer ==
                                     quizState.currentQuestion.correctIndex
@@ -344,8 +350,7 @@ class _FeedbackPanel extends StatelessWidget {
           const SizedBox(height: 12),
           if (isCorrect)
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               decoration: BoxDecoration(
                 color: AppTheme.accent.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(20),
@@ -359,7 +364,10 @@ class _FeedbackPanel extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: onNext,
+              onPressed: () {
+                SoundService.instance.tocar(SomTipo.clique);
+                onNext();
+              },
               child: const Text('Próxima →'),
             ),
           ),

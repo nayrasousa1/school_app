@@ -1,6 +1,7 @@
 name: desafio_escolar_caxiense
 description: "Desafio Escolar Caxiense — app de quiz para alunos"
 publish_to: "none"
+
 version: 1.0.0+1
 
 environment:
@@ -10,27 +11,56 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # Estado
+  # Áudio
+  audioplayers: ^6.0.0
+
+  # Gerenciamento de estado
   flutter_riverpod: ^2.5.1
 
   # Armazenamento local
   shared_preferences: ^2.2.3
 
-  # Requisições HTTP (ViaCEP)
+  # HTTP (ViaCEP)
   http: ^1.2.1
 
-  # UI
+  # Interface
   google_fonts: ^6.2.1
   percent_indicator: ^4.2.3
+
+  # Firebase
   firebase_core: ^4.11.0
   firebase_auth: ^6.5.4
-  google_sign_in: ^7.2.0
   cloud_firestore: ^6.6.0
+
+  # Login Google
+  google_sign_in: ^7.2.0
+
+  # Foto de perfil
+  image_picker: ^1.1.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
   flutter_lints: ^3.0.0
+
+  # Geração automática do ícone do app
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/sounds/
+    - assets/images/
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+
+  image_path: "assets/images/logo.png"
+
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/images/logo.png"
+
+  min_sdk_android: 21

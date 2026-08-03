@@ -30,8 +30,7 @@ class LevelSelectScreen extends StatelessWidget {
                 Center(
                   child: Column(
                     children: [
-                      Text(subject.emoji,
-                          style: const TextStyle(fontSize: 52)),
+                      Text(subject.emoji, style: const TextStyle(fontSize: 52)),
                       const SizedBox(height: 10),
                       Text(subject.label, style: AppText.heading1),
                       const SizedBox(height: 4),
@@ -117,8 +116,7 @@ class _LevelCard extends StatelessWidget {
               ),
             ),
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
                 color: Colors.black26,
                 borderRadius: BorderRadius.circular(10),

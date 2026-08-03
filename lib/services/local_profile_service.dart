@@ -1,21 +1,8 @@
+import '../repositories/user_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
 
-// ─────────────────────────────────────────────
-//  LocalProfileService
-//  ANTES: essa classe se chamava "AuthService" e vivia dentro de
-//  providers/providers.dart, com o MESMO NOME da classe AuthService de
-//  services/auth_service.dart (a que fala com o Firebase). São duas coisas
-//  completamente diferentes:
-//    - Esta aqui: cadastro local (usuário/senha) e progresso do aluno
-//      (XP, nível, medalhas) salvos em SharedPreferences.
-//    - services/auth_service.dart: login real via Firebase Auth / Google.
-//  Ter duas classes com o mesmo nome em arquivos diferentes não quebra a
-//  compilação sozinho, mas é uma armadilha: basta um import errado (ou um
-//  "AuthService" digitado no arquivo errado) para o app chamar o serviço
-//  errado silenciosamente. Renomear para LocalProfileService remove essa
-//  ambiguidade e deixa a arquitetura auto-explicativa.
-// ─────────────────────────────────────────────
+
 class LocalProfileService {
   static const _keyName       = 'user_name';
   static const _keySchool     = 'user_school';
@@ -35,13 +22,11 @@ class LocalProfileService {
   static const _keyNumero     = 'user_numero';
   static const _keyCompl      = 'user_complemento';
 
-  // Instância cacheada: o disco é aberto uma única vez em toda a vida do
-  // app. Todas as chamadas reutilizam a mesma instância.
+ 
   SharedPreferences? _prefs;
   Future<SharedPreferences> get _p async =>
       _prefs ??= await SharedPreferences.getInstance();
 
-  // ── Conta de teste ───────────────────────────
   static const String testUsername = 'aluno_teste';
   static const String testPassword = '123456';
 
@@ -49,8 +34,7 @@ class LocalProfileService {
     final prefs = await _p;
     if (prefs.getString(_keyUsername) != null) return;
 
-    // Future.wait: escritas em paralelo em vez de sequencial.
-    // Tempo cai para o da operação mais lenta, não a soma de todas.
+    
     await Future.wait([
       prefs.setString(_keyName,     'Aluno Teste'),
       prefs.setString(_keySchool,   'E. M. Gonçalves Dias'),
@@ -70,8 +54,7 @@ class LocalProfileService {
   }) async {
     if (username == testUsername && password == testPassword) {
       await seedTestAccount();
-      // Retorna o AppUser diretamente do login, sem precisar reler o disco
-      // depois. A HomeScreen usa esse objeto na hora.
+      
       return _buildUserFromPrefs(await _p);
     }
 
@@ -120,10 +103,9 @@ class LocalProfileService {
 
   Future<void> logout() async {
     final prefs = await _p;
-    // prefs.clear() no lugar de N remove() sequenciais: uma única chamada
-    // de I/O para limpar tudo.
+    
     await prefs.clear();
-    // Descarta o cache em memória para a próxima sessão buscar do zero.
+   
     _prefs = null;
   }
 
@@ -134,8 +116,7 @@ class LocalProfileService {
     return _buildUserFromPrefs(prefs);
   }
 
-  // Helper interno: constrói AppUser a partir de uma instância já aberta.
-  // Evita abrir getInstance() de novo dentro de outros métodos.
+  
   AppUser _buildUserFromPrefs(SharedPreferences prefs) {
     return AppUser(
       uid:          prefs.getString(_keyUsername) ?? 'local',
@@ -190,7 +171,7 @@ class LocalProfileService {
         result.correctAnswers >= 4)                               medals.add('hard_winner');
     if (newCorrect >= 100)                                        medals.add('100_correct');
 
-    // Future.wait: escritas em paralelo.
+    
     await Future.wait([
       prefs.setInt(_keyXp,          newXp),
       prefs.setInt(_keyLevel,       newLevel),
@@ -200,13 +181,17 @@ class LocalProfileService {
       prefs.setString(_keyLastPlay, now.toIso8601String()),
     ]);
 
-    return user.copyWith(
-      xp:          newXp,
-      level:       newLevel,
-      streakDays:  newStreak,
+   final updatedUser = user.copyWith(
+      xp: newXp,
+      level: newLevel,
+      streakDays: newStreak,
       totalCorrect: newCorrect,
-      medalIds:    medals.toList(),
+      medalIds: medals.toList(),
       lastPlayedAt: now,
     );
+
+    await UserRepository().save(updatedUser);
+
+    return updatedUser;
   }
 }

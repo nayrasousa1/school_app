@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme/app_theme.dart';
+import 'providers/theme_provider.dart';
 //import 'providers/providers.dart';
 import 'screens/auth_screen.dart';
 import 'screens/home_screen.dart';
@@ -14,7 +15,8 @@ import 'screens/profile_screen.dart';
 import 'screens/edit_profile_screen.dart';
 import 'models/models.dart';
 
-import '../controllers/auth_controller.dart';
+import 'controllers/auth_controller.dart';
+import 'services/sound_service.dart';
 
 import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
@@ -59,6 +61,7 @@ void main() {
         statusBarIconBrightness: Brightness.light,
       ),
     );
+    await SoundService.instance.inicializar();
 
     runApp(
       ProviderScope(
@@ -77,11 +80,16 @@ class MyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userAsync = ref.watch(currentUserProvider);
+    // Observa o modo de tema atual (claro/escuro); qualquer alteração feita
+    // pelo ThemeSwitchTile reconstrói o MaterialApp instantaneamente.
+    final themeMode = ref.watch(themeProvider);
 
     return MaterialApp(
       title: 'Desafio Escolar Caxiense',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.theme,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: themeMode,
       // CORREÇÃO — se o Firebase não inicializou, mostramos uma tela clara em
       // vez de deixar o app parecer travado; login com Google fica indisponível
       // mas o usuário entende o motivo e o app segue utilizável.
@@ -90,8 +98,18 @@ class MyApp extends ConsumerWidget {
           : userAsync.when(
               loading: () => const _SplashScreen(),
               error: (_, __) => const LoginScreen(),
-              data: (user) =>
-                  user == null ? const LoginScreen() : const HomeScreen(),
+              data: (user) {
+                if (user == null) return const LoginScreen();
+                // Mesma correção do login com Google: se a sessão for
+                // restaurada (app reaberto) e a escola ainda estiver
+                // vazia — porque o aluno fechou o app antes de completar
+                // o perfil — manda completar antes da Home, senão ele
+                // nunca aparece no ranking de escolas.
+                if (user.school.isEmpty) {
+                  return const EditProfileScreen(completeProfile: true);
+                }
+                return const HomeScreen();
+              },
             ),
       onGenerateRoute: _onGenerateRoute,
     );
@@ -116,7 +134,7 @@ class MyApp extends ConsumerWidget {
         final args = settings.arguments as Map<String, dynamic>;
         return _slide(
           QuizScreen(
-            subject:    args['subject']    as Subject,
+            subject: args['subject'] as Subject,
             difficulty: args['difficulty'] as Difficulty,
           ),
         );
@@ -135,7 +153,10 @@ class MyApp extends ConsumerWidget {
         return _slide(const ProfileScreen());
 
       case '/edit-profile':
-        return _slide(const EditProfileScreen());
+        final args = settings.arguments as Map<String, dynamic>?;
+        return _slide(EditProfileScreen(
+          completeProfile: args?['completeProfile'] as bool? ?? false,
+        ));
 
       default:
         return _fade(const LoginScreen());
@@ -143,22 +164,23 @@ class MyApp extends ConsumerWidget {
   }
 
   PageRouteBuilder<dynamic> _fade(Widget page) => PageRouteBuilder(
-    pageBuilder: (_, __, ___) => page,
-    transitionsBuilder: (_, animation, __, child) =>
-        FadeTransition(opacity: animation, child: child),
-    transitionDuration: const Duration(milliseconds: 250),
-  );
+        pageBuilder: (_, __, ___) => page,
+        transitionsBuilder: (_, animation, __, child) =>
+            FadeTransition(opacity: animation, child: child),
+        transitionDuration: const Duration(milliseconds: 250),
+      );
 
   PageRouteBuilder<dynamic> _slide(Widget page) => PageRouteBuilder(
-    pageBuilder: (_, __, ___) => page,
-    transitionsBuilder: (_, animation, __, child) => SlideTransition(
-      position: Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero).animate(
-        CurvedAnimation(parent: animation, curve: Curves.easeOut),
-      ),
-      child: child,
-    ),
-    transitionDuration: const Duration(milliseconds: 280),
-  );
+        pageBuilder: (_, __, ___) => page,
+        transitionsBuilder: (_, animation, __, child) => SlideTransition(
+          position: Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
+              .animate(
+            CurvedAnimation(parent: animation, curve: Curves.easeOut),
+          ),
+          child: child,
+        ),
+        transitionDuration: const Duration(milliseconds: 280),
+      );
 }
 
 class _FirebaseErrorScreen extends StatelessWidget {

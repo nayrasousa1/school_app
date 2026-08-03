@@ -115,7 +115,7 @@ class Question {
 
   factory Question.fromMap(Map<String, dynamic> map) => Question(
         id: map['id'] as String? ?? '',
-       subject: switch (map['subject']) {
+        subject: switch (map['subject']) {
           'port' => Subject.portugues,
           'math' => Subject.matematica,
           'geo' => Subject.geografia,
@@ -200,6 +200,10 @@ class AppUser {
   final int totalCorrect;
   final List<String> medalIds;
   final DateTime? lastPlayedAt;
+  // Foto de perfil do aluno, salva como base64 (sem precisar de Firebase
+  // Storage: o app já usa Firestore para tudo, então a imagem viaja junto
+  // no mesmo documento do usuário).
+  final String? photoBase64;
 
   const AppUser({
     required this.uid,
@@ -212,7 +216,10 @@ class AppUser {
     this.totalCorrect = 0,
     this.medalIds = const [],
     this.lastPlayedAt,
+    this.photoBase64,
   });
+
+  bool get hasPhoto => photoBase64 != null && photoBase64!.isNotEmpty;
 
   int get xpForNextLevel => level * 1000;
   double get xpProgress =>
@@ -225,18 +232,23 @@ class AppUser {
     int? totalCorrect,
     List<String>? medalIds,
     DateTime? lastPlayedAt,
+    String? name,
+    String? school,
+    String? classRoom,
+    String? photoBase64,
   }) =>
       AppUser(
         uid: uid,
-        name: name,
-        school: school,
-        classRoom: classRoom,
+        name: name ?? this.name,
+        school: school ?? this.school,
+        classRoom: classRoom ?? this.classRoom,
         xp: xp ?? this.xp,
         level: level ?? this.level,
         streakDays: streakDays ?? this.streakDays,
         totalCorrect: totalCorrect ?? this.totalCorrect,
         medalIds: medalIds ?? this.medalIds,
         lastPlayedAt: lastPlayedAt ?? this.lastPlayedAt,
+        photoBase64: photoBase64 ?? this.photoBase64,
       );
 
   factory AppUser.fromMap(Map<String, dynamic> map, String uid) => AppUser(
@@ -252,6 +264,7 @@ class AppUser {
         lastPlayedAt: map['lastPlayedAt'] != null
             ? DateTime.tryParse(map['lastPlayedAt'] as String)
             : null,
+        photoBase64: map['photoBase64'] as String?,
       );
 
   Map<String, dynamic> toMap() => {
@@ -264,6 +277,7 @@ class AppUser {
         'totalCorrect': totalCorrect,
         'medalIds': medalIds,
         'lastPlayedAt': lastPlayedAt?.toIso8601String(),
+        'photoBase64': photoBase64,
       };
 }
 
@@ -324,15 +338,13 @@ class Medal {
         emoji: '🔢',
         title: 'Mestre da Matemática',
         description: 'Complete todas as trilhas de Matemática'),
-
-        Medal(
+    Medal(
       id: 'geo_master',
       emoji: '🌍',
       title: 'Mestre da Geografia',
       description: 'Complete todas as trilhas de Geografia',
     ),
   ];
-
 }
 
 // ── Ranking ───────────────────────────────────

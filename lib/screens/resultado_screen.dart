@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/sound_service.dart';
 
 class ResultadoScreen extends StatelessWidget {
   final int pontuacao;
@@ -42,7 +43,10 @@ class ResultadoScreen extends StatelessWidget {
             ],
             const SizedBox(height: 32),
             ElevatedButton(
-              onPressed: () => Navigator.popUntil(context, (r) => r.isFirst),
+              onPressed: () {
+                SoundService.instance.tocar(SomTipo.clique);
+                Navigator.popUntil(context, (r) => r.isFirst);
+              },
               child: const Text('Voltar ao início'),
             ),
           ],

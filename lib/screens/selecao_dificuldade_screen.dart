@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../models/estado_bandeira.dart';
+import '../models/estado_bandeira.dart';
+import '../services/sound_service.dart';
 import 'bandeira_quiz_screen.dart';
-
 
 class SelecaoDificuldadeScreen extends StatelessWidget {
   const SelecaoDificuldadeScreen({super.key});
@@ -64,6 +64,7 @@ class _CartaoDificuldade extends StatelessWidget {
         subtitle: Text(descricao),
         trailing: const Icon(Icons.arrow_forward_ios, size: 16),
         onTap: () {
+          SoundService.instance.tocar(SomTipo.clique);
           Navigator.push(
             context,
             MaterialPageRoute(

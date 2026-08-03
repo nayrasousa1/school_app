@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../controllers/bandeira_quiz_controller.dart';
-import '../../models/estado_bandeira.dart';
+import '../controllers/bandeira_quiz_controller.dart';
+import '../models/estado_bandeira.dart';
+import '../services/sound_service.dart';
 import 'resultado_screen.dart';
 
 class BandeiraQuizScreen extends StatefulWidget {
@@ -122,7 +123,10 @@ class _BandeiraQuizScreenState extends State<BandeiraQuizScreen> {
               _CartaoEducativo(estado: questao.correta),
               const SizedBox(height: 12),
               ElevatedButton(
-                onPressed: _controller.avancar,
+                onPressed: () {
+                  SoundService.instance.tocar(SomTipo.clique);
+                  _controller.avancar();
+                },
                 child: const Text('Próxima'),
               ),
             ],

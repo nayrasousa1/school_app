@@ -3,7 +3,6 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../models/models.dart';
 import 'user_repository.dart';
 
-
 class AuthRepository {
   final _auth = FirebaseAuth.instance;
   final UserRepository _userRepo;
@@ -126,7 +125,8 @@ class AuthRepository {
     );
   }
 
-  Future<AppUser> confirmPhoneCode(String verificationId, String smsCode) async {
+  Future<AppUser> confirmPhoneCode(
+      String verificationId, String smsCode) async {
     final credential = PhoneAuthProvider.credential(
       verificationId: verificationId,
       smsCode: smsCode,

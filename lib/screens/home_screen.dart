@@ -35,6 +35,69 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+// Abre o menu de perfil num bottom sheet, ancorado visualmente no avatar
+// do canto superior esquerdo. Reúne num só lugar as ações relacionadas ao
+// aluno: ver perfil, editar perfil, medalhas e sair.
+void _showProfileMenu(BuildContext context, WidgetRef ref) {
+  showModalBottomSheet(
+    context: context,
+    backgroundColor: AppTheme.bgCard,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (sheetContext) {
+      Widget item(IconData icon, String label, VoidCallback onTap,
+              {Color? color}) =>
+          ListTile(
+            leading: Icon(icon, color: color ?? AppTheme.accent),
+            title: Text(label,
+                style: AppText.body.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                )),
+            onTap: () {
+              Navigator.of(sheetContext).pop();
+              onTap();
+            },
+          );
+
+      return SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppTheme.textMuted.withOpacity(0.4),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            const SizedBox(height: 12),
+            item(Icons.person_outline, 'Meu perfil',
+                () => Navigator.of(context).pushNamed('/profile')),
+            item(Icons.edit_outlined, 'Editar perfil',
+                () => Navigator.of(context).pushNamed('/edit-profile')),
+            item(Icons.emoji_events_outlined, 'Minhas medalhas',
+                () => Navigator.of(context).pushNamed('/medals')),
+            const Divider(height: 1),
+            item(Icons.logout, 'Sair', color: AppTheme.error, () async {
+              await ref.read(localProfileServiceProvider).logout();
+              ref.read(currentUserProvider.notifier).clearUser();
+              if (context.mounted) {
+                Navigator.of(context)
+                    .pushNamedAndRemoveUntil('/login', (_) => false);
+              }
+            }),
+            const SizedBox(height: 8),
+          ],
+        ),
+      );
+    },
+  );
+}
+
 class _HomeContent extends ConsumerWidget {
   final AppUser user;
   const _HomeContent({required this.user});
@@ -51,86 +114,55 @@ class _HomeContent extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
             child: Row(
               children: [
-                // Avatar
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppTheme.accent,
-                    borderRadius: BorderRadius.circular(22),
-                  ),
-                  child: Center(
-                    child: Text(
-                      user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
-                      style: AppText.heading2.copyWith(color: AppTheme.bgDeep),
-                    ),
-                  ),
+                // Avatar do aluno — agora clicável: toca para abrir o menu
+                // de perfil (ver perfil, editar, medalhas, sair). Fica no
+                // canto superior esquerdo, com foto quando o aluno tiver
+                // uma cadastrada, para ficar bem mais visível/identificável.
+                UserAvatar(
+                  name: user.name,
+                  photoBase64: user.photoBase64,
+                  size: 48,
+                  borderWidth: 2,
+                  onTap: () => _showProfileMenu(context, ref),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(user.name,
-                          style: AppText.body
-                              .copyWith(fontWeight: FontWeight.w700)),
-                      Text('${user.school} • ${user.classRoom}',
-                          style: AppText.bodyMuted.copyWith(fontSize: 11)),
-                    ],
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _showProfileMenu(context, ref),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(user.name,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppText.body
+                                      .copyWith(fontWeight: FontWeight.w700)),
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(Icons.expand_more,
+                                size: 18, color: AppTheme.textMuted),
+                          ],
+                        ),
+                        Text('${user.school} • ${user.classRoom}',
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.bodyMuted.copyWith(fontSize: 11)),
+                      ],
+                    ),
                   ),
                 ),
-                // Menu de opções
-                PopupMenuButton<String>(
-                  color: AppTheme.bgCard,
-                  icon: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: AppTheme.bgCard,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text('⭐ Nível ${user.level}',
-                        style: AppText.accentStyle.copyWith(fontSize: 12)),
+                const SizedBox(width: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppTheme.bgCard,
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  onSelected: (value) async {
-                    if (value == 'profile') {
-                      Navigator.of(context).pushNamed('/profile');
-                    } else if (value == 'medals') {
-                      Navigator.of(context).pushNamed('/medals');
-                    } else if (value == 'logout') {
-                      await ref.read(localProfileServiceProvider).logout();
-                      ref.read(currentUserProvider.notifier).clearUser();
-                      if (context.mounted) {
-                        Navigator.of(context)
-                            .pushNamedAndRemoveUntil('/login', (_) => false);
-                      }
-                    }
-                  },
-                  itemBuilder: (_) => [
-                    PopupMenuItem(
-                      value: 'profile',
-                      child: Row(children: [
-                        const Text('👤 '),
-                        Text('Meu Perfil', style: AppText.body),
-                      ]),
-                    ),
-                    PopupMenuItem(
-                      value: 'medals',
-                      child: Row(children: [
-                        const Text('🏅 '),
-                        Text('Minhas Medalhas', style: AppText.body),
-                      ]),
-                    ),
-                    PopupMenuItem(
-                      value: 'logout',
-                      child: Row(children: [
-                        const Icon(Icons.logout,
-                            color: AppTheme.textMuted, size: 16),
-                        const SizedBox(width: 6),
-                        Text('Sair', style: AppText.bodyMuted),
-                      ]),
-                    ),
-                  ],
+                  child: Text('⭐ Nível ${user.level}',
+                      style: AppText.accentStyle.copyWith(fontSize: 12)),
                 ),
               ],
             ),
@@ -258,8 +290,8 @@ class _HomeContent extends ConsumerWidget {
                                 const SizedBox(width: 10),
                                 Expanded(
                                     child: Text(e.schoolName,
-                                        style:
-                                            AppText.body.copyWith(fontSize: 13))),
+                                        style: AppText.body
+                                            .copyWith(fontSize: 13))),
                                 Text('${e.totalPoints} pts',
                                     style: AppText.bodyMuted
                                         .copyWith(fontSize: 12)),

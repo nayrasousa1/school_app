@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/sound_service.dart';
 
 class CartaoMateria extends StatelessWidget {
   final String titulo;
@@ -17,7 +18,10 @@ class CartaoMateria extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
+      onTap: () {
+        SoundService.instance.tocar(SomTipo.clique);
+        onTap();
+      },
       borderRadius: BorderRadius.circular(16),
       child: Container(
         decoration: BoxDecoration(

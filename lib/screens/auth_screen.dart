@@ -101,7 +101,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (error != null) {
       setState(() => _error = error);
     } else {
-      Navigator.pushNamedAndRemoveUntil(context, '/home', (_) => false);
+      // CORREÇÃO — o login com Google cria o usuário no Firestore sem
+      // escola/turma (esses dados não existem na conta Google). Sem a
+      // escola preenchida, o rankingProvider ignora esse aluno por
+      // completo (veja providers.dart: "if (escola.isEmpty) continue"),
+      // então o ranking de escolas ficava sempre vazio para quem entrava
+      // só pelo Google. Agora, se faltar escola, manda o aluno completar
+      // o perfil antes de liberar a Home.
+      final user = ref.read(currentUserProvider).value;
+      if (user != null && user.school.isEmpty) {
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          '/edit-profile',
+          (_) => false,
+          arguments: {'completeProfile': true},
+        );
+      } else {
+        Navigator.pushNamedAndRemoveUntil(context, '/home', (_) => false);
+      }
     }
     setState(() => _loading = false);
   }

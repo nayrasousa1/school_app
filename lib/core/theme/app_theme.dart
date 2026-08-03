@@ -20,6 +20,14 @@ class AppTheme {
   static const Color successBg = Color(0xFF065F46);
   static const Color errorBg = Color(0xFF7F1D1D);
 
+  // ── Cores exclusivas do tema claro ──────────────────────────────
+  // Mantêm a mesma identidade (roxo/dourado) usada no tema escuro,
+  // só trocando os fundos e o texto para uma paleta clara.
+  static const Color lightBg = Color(0xFFF5F3FF);
+  static const Color lightCard = Color(0xFFFFFFFF);
+  static const Color lightTextPrimary = Color(0xFF1A1060);
+  static const Color lightTextMuted = Color(0xFF6B5FA8);
+
   // ── Gradientes ────────────────────────────────────────────────
   static const LinearGradient bgGradient = LinearGradient(
     begin: Alignment.topCenter,
@@ -88,6 +96,70 @@ class AppTheme {
           ),
           hintStyle: GoogleFonts.nunito(color: textMuted, fontSize: 14),
           labelStyle: GoogleFonts.nunito(color: textMuted, fontSize: 14),
+        ),
+      );
+
+  // ── Tema escuro ────────────────────────────────────────────────
+  // É o mesmo ThemeData de sempre (`theme`), só exposto com um nome
+  // explícito para uso junto de `darkTheme:` no MaterialApp.
+  static ThemeData get darkTheme => theme;
+
+  // ── Tema claro ─────────────────────────────────────────────────
+  // Reaproveita os mesmos botões, cantos arredondados e fonte do tema
+  // escuro — muda só o que precisa mudar para ficar legível em fundo
+  // claro: cores de fundo, superfície e texto.
+  static ThemeData get lightTheme => ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.light,
+        scaffoldBackgroundColor: lightBg,
+        colorScheme: const ColorScheme.light(
+          primary: purple,
+          secondary: accent,
+          surface: lightCard,
+        ),
+        textTheme: GoogleFonts.nunitoTextTheme().apply(
+          bodyColor: lightTextPrimary,
+          displayColor: lightTextPrimary,
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: accent,
+            foregroundColor: bgDeep,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16)),
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            textStyle:
+                GoogleFonts.nunito(fontWeight: FontWeight.w800, fontSize: 16),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: purple,
+            side: const BorderSide(color: purple, width: 2),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16)),
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            textStyle:
+                GoogleFonts.nunito(fontWeight: FontWeight.w600, fontSize: 15),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: lightCard,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: Colors.grey.shade300),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: Colors.grey.shade300),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: purple, width: 1.5),
+          ),
+          hintStyle: GoogleFonts.nunito(color: lightTextMuted, fontSize: 14),
+          labelStyle: GoogleFonts.nunito(color: lightTextMuted, fontSize: 14),
         ),
       );
 }
